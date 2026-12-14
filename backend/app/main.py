@@ -10,6 +10,8 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.data.catalog_generator import generate_catalog, generate_users_and_interactions
 from app.engine.bm25 import BM25Index
@@ -284,6 +286,23 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     @app.get("/api/evaluate", response_model=EvaluationResponse)
     def evaluate(refresh: bool = Query(default=False)):
         return get_rt().get_evaluation(force_refresh=refresh)
+
+    static_env = os.environ.get("ATELIER_STATIC_DIR")
+    default_dist = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
+    static_dir = Path(static_env) if static_env else default_dist
+    if static_dir.is_dir() and (static_dir / "index.html").is_file():
+        assets_dir = static_dir / "assets"
+        if assets_dir.is_dir():
+            app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        def serve_spa(full_path: str):
+            if full_path.startswith("api/"):
+                raise HTTPException(status_code=404, detail="Not found")
+            candidate = (static_dir / full_path).resolve()
+            if full_path and candidate.is_file() and candidate.is_relative_to(static_dir.resolve()):
+                return FileResponse(candidate)
+            return FileResponse(static_dir / "index.html")
 
     return app
 

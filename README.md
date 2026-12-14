@@ -42,3 +42,22 @@ npm run dev
 ```
 
 Open `http://localhost:5173` (Vite proxies `/api/*` to `http://127.0.0.1:8000`).
+
+## Production Deployment (Unified Frontend + ML Backend)
+
+Because the search & recommender engine runs in Python (`scikit-learn`, `numpy`, `scipy`, SQLite) alongside the React UI, the cleanest deployment packages both into a single container where FastAPI serves `/api/*` and the built `frontend/dist` bundle.
+
+### Option A: One-Click Render Blueprint (Recommended)
+1. Push this repo to GitHub (`render.yaml` and `Dockerfile` are included at the root).
+2. In [Render](https://render.com), choose **New → Blueprint** and connect your GitHub repository `Aryan717317/ATELIER-`.
+3. Render automatically builds `Dockerfile` and deploys the unified web app + API with `/api/health` checks.
+
+### Option B: Local / Self-Hosted Docker
+```bash
+docker build -t atelier-discovery .
+docker run -p 8000:8000 atelier-discovery
+```
+Then open `http://localhost:8000`.
+
+### Option C: Split Hosting (e.g., Vercel Frontend + Hosted Backend)
+Set `VITE_API_BASE_URL` (e.g. `https://your-backend.onrender.com/api`) when building `frontend/` and deploy `frontend/dist` to Vercel or Netlify.

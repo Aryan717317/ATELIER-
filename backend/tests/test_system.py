@@ -100,3 +100,19 @@ def test_offline_evaluation_metrics(tmp_path):
         pop_rec = [m for m in ev["recommender_benchmarks"] if "Popularity" in m["model_name"]][0]
         hyb_rec = [m for m in ev["recommender_benchmarks"] if "Two-Stage Hybrid" in m["model_name"]][0]
         assert hyb_rec["hit_rate_at_10"] > pop_rec["hit_rate_at_10"]
+
+
+def test_spa_static_serving(tmp_path, monkeypatch):
+    dist_dir = tmp_path / "dist"
+    dist_dir.mkdir()
+    (dist_dir / "index.html").write_text("<!doctype html><html><body>Atelier SPA</body></html>")
+    monkeypatch.setenv("ATELIER_STATIC_DIR", str(dist_dir))
+
+    app = create_app(db_path=tmp_path / "test.db")
+    with TestClient(app) as client:
+        root_res = client.get("/")
+        assert root_res.status_code == 200
+        assert "Atelier SPA" in root_res.text
+
+        unknown_api = client.get("/api/does-not-exist")
+        assert unknown_api.status_code == 404
