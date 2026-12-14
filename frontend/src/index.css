@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #f7f5f0;
+  --bg-paper: #fdfcf9;
+  --bg-muted: #efeae1;
+  --ink-primary: #141413;
+  --ink-secondary: #5c5852;
+  --ink-tertiary: #8c857b;
+  --hairline: #e2ddd5;
+  --accent-vermilion: #d94e28;
+  --accent-forest: #234e44;
+  --accent-ochre: #c97a16;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(217, 78, 40, 0.045), transparent 42%),
+    radial-gradient(circle at 88% 14%, rgba(35, 78, 68, 0.05), transparent 38%),
+    linear-gradient(to right, rgba(20, 20, 19, 0.024) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 20, 19, 0.024) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+}
+
+.font-serif-display {
+  font-family: "Instrument Serif", Georgia, serif;
+}
+
+.font-mono-tech {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-reveal {
+  animation: fadeSlideUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d4cdc2;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b7afa2;
+}
